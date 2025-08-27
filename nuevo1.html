@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro de Lavado</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827ee;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#22c55e;
+      --accent-2:#3b82f6;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --card:#0b1227;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto;
+      background: radial-gradient(1200px 800px at 15% 10%, #1f2937 0%, transparent 60%),
+                  radial-gradient(900px 600px at 85% 20%, #0b1227 0%, transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      display:flex; flex-direction:column; gap:16px;
+    }
+    header{padding:24px 16px 0; text-align:center;}
+    h1{margin:0; font-size: clamp(22px, 2.5vw, 32px); color:#38bdf8; text-shadow:0 0 8px #0ea5e9;}
+    .subtitle{color:var(--muted); font-size:14px}
+    main{width:min(1100px, 95%); margin:0 auto 40px; display:grid; gap:16px; grid-template-columns: 1.2fr .8fr}
+    @media (max-width: 900px){ main{grid-template-columns:1fr} }
+
+    .card{
+      background: rgba(17,18,39,0.9);
+      border-radius:20px; padding:20px;
+      box-shadow:0 10px 30px rgba(0,200,255,0.2);
+      border:1px solid rgba(56,189,248,0.3);
+      transition:all 0.3s ease;
+    }
+    .card:hover{
+      transform:translateY(-5px);
+      box-shadow:0 15px 40px rgba(56,189,248,0.3);
+    }
+
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .row-3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+    label{font-size:12px; color:var(--muted)}
+    input[type="number"], input[type="date"], input[type="text"], select{
+      width:100%; padding:12px; border-radius:12px; border:1px solid #1f2a52; 
+      background: rgba(10,21,51,0.7); color:var(--text); outline:none; 
+      box-shadow: inset 0 1px 0 #0008; font-size:16px; transition: all 0.3s;
+    }
+    input:focus, select:focus{
+      box-shadow: 0 0 10px #38bdf8, inset 0 0 5px #38bdf8;
+      border-color:#38bdf8;
+      background: rgba(14,165,233,0.1);
+    }
+
+    .info{font-size:12px; color:var(--muted); margin-top:4px}
+    .btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+    button{
+      border:none; padding:12px 16px; border-radius:14px; cursor:pointer; font-weight:600;
+      font-size:14px; transition: all 0.3s;
+    }
+    button.primary{
+      background:linear-gradient(180deg, #22c55e, #16a34a);
+      color:#051b11; box-shadow:0 0 15px rgba(34,197,94,0.5);
+    }
+    button.primary:hover{
+      box-shadow:0 0 25px #22c55e, 0 0 40px #16a34a;
+      transform:scale(1.05);
+    }
+    button.secondary{
+      background:linear-gradient(180deg, #3b82f6, #2563eb);
+      color:#e5e7eb; box-shadow:0 0 12px #3b82f6;
+    }
+    button.secondary:hover{transform:scale(1.03); box-shadow:0 0 25px #3b82f6;}
+    button.warn{
+      background:linear-gradient(180deg, #f59e0b, #d97706);
+      color:#051b11; box-shadow:0 0 12px #f59e0b;
+    }
+    button.warn:hover{transform:scale(1.03); box-shadow:0 0 25px #f59e0b;}
+
+    table{width:100%; border-collapse:collapse; margin-top:12px;}
+    th, td{padding:10px 8px; border-bottom:1px solid #1f2a52; text-align:right}
+    th{color:#a5b4fc; font-weight:600}
+    td:first-child, th:first-child{text-align:left}
+
+    .kpi{display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:12px}
+    @media (max-width: 700px){ .kpi{grid-template-columns: repeat(2, 1fr)} }
+    .kpi .item{
+      background:rgba(8,16,37,0.85); border-radius:14px; padding:14px; 
+      border:1px solid rgba(21,36,82,0.3);
+      box-shadow:0 5px 15px rgba(56,189,248,0.15);
+      transition:all 0.3s;
+    }
+    .kpi .item:hover{box-shadow:0 8px 20px rgba(56,189,248,0.25);}
+    .kpi .label{font-size:12px; color:var(--muted)}
+    .kpi .value{font-size:22px; font-weight:700}
+    .value.ok{color:var(--accent)}
+    .value.warn{color:var(--warn)}
+    .value.danger{color:var(--danger)}
+
+    .hint{font-size:12px; color:#9ca3af}
+    .tag{display:inline-block; padding:2px 8px; border-radius:999px; background:#0b193d; border:1px solid #1d3a8a; font-size:12px}
+    .spacer{height:10px}
+    .footer{font-size:12px; color:var(--muted); text-align:center; margin-top:10px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Registro de Lavado</h1>
+    <div class="subtitle">Control diario de recipientes — se guarda automáticamente en tu navegador</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 style="margin-top:0">Captura del día</h2>
+      <div class="row">
+        <div>
+          <label for="fecha">Fecha</label>
+          <input id="fecha" type="date" />
+        </div>
+        <div>
+          <label for="turno">Turno (opcional)</label>
+          <input id="turno" type="text" placeholder="Mañana / Tarde / Noche" />
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <div>
+          <label for="tipo">Tipo de recipiente</label>
+          <select id="tipo">
+            <option value="Bote de 20 litros">Bote de 20 litros</option>
+            <option value="Cubeta de 5 litros">Cubeta de 5 litros</option>
+            <option value="Lata">Lata</option>
+            <option value="Tambo">Tambo</option>
+            <option value="Charola">Charola</option>
+            <option value="Caja chica">Caja chica</option>
+            <option value="Caja grande">Caja grande</option>
+            <option value="Tarima">Tarima</option>
+          </select>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="row-3">
+        <div>
+          <label for="entraron">Entraron</label>
+          <input id="entraron" type="number" min="0" step="1" value="0" />
+        </div>
+        <div>
+          <label for="lavados">Se lavaron</label>
+          <input id="lavados" type="number" min="0" step="1" value="0" />
+        </div>
+        <div>
+          <label for="limpios">Ya están limpios</label>
+          <input id="limpios" type="number" min="0" step="1" value="0" />
+        </div>
+      </div>
+      <div class="info" id="autoCalc"></div>
+
+      <div class="btns">
+        <button class="primary" id="guardarBtn">Guardar registro</button>
+        <button class="secondary" id="nuevoBtn">Nuevo</button>
+      </div>
+
+      <div class="kpi">
+        <div class="item">
+          <div class="label">Pendientes por lavar</div>
+          <div class="value" id="pendientesValor">0</div>
+        </div>
+        <div class="item">
+          <div class="label">Consistencia</div>
+          <div class="value" id="consistencia">OK</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Historial</h2>
+
+      <div class="btns" style="margin-bottom:10px">
+        <button class="warn" id="borrarBtn">🗑️ Borrar todos</button>
+        <button class="accent-2" id="exportBtn" style="background:linear-gradient(180deg,#3b82f6,#2563eb); color:#e5e7eb">📤 Exportar Excel</button>
+      </div>
+
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Turno</th>
+            <th>Tipo</th>
+            <th>Entraron</th>
+            <th>Lavados</th>
+            <th>Pendientes</th>
+            <th>Limpios</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Gráficas por tipo</h2>
+      <div id="graficas" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px;"></div>
+    </section>
+  </main>
+
+  <!-- Librerías -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    const LS_KEY = 'registrosRecipientes.v1';
+    const $ = (s)=>document.querySelector(s);
+
+    let state = {records:[]};
+
+    function load(){
+      const raw = localStorage.getItem(LS_KEY);
+      if(raw) state = JSON.parse(raw);
+    }
+    function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+    function compute(){
+      const e = +$('#entraron').value||0;
+      const l = +$('#lavados').value||0;
+      const p = Math.max(0, e-l);
+      $('#pendientesValor').textContent = p;
+      let msg = 'OK', cls='ok';
+      if(l>e){msg='Lavados > Entraron'; cls='warn'}
+      $('#consistencia').textContent=msg;
+      $('#consistencia').className='value '+cls;
+      $('#autoCalc').textContent=`Pendientes = ${e} - ${l} = ${p}`;
+    }
+
+    function paint(){
+      const tbody=$('#tabla tbody');
+      tbody.innerHTML='';
+      state.records.forEach(r=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${r.fecha}</td><td>${r.turno||''}</td><td>${r.tipo}</td><td>${r.entraron}</td><td>${r.lavados}</td><td>${Math.max(0,r.entraron-r.lavados)}</td><td>${r.limpios}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function guardar(){
+      const rec={
+        fecha:$('#fecha').value,
+        turno:$('#turno').value,
+        tipo:$('#tipo').value,
+        entraron:+$('#entraron').value||0,
+        lavados:+$('#lavados').value||0,
+        limpios:+$('#limpios').value||0
+      };
+      state.records.push(rec);
+      save();
+      paint();
+      pintarGraficas();
+      alert('Registro guardado');
+    }
+
+    function nuevo(){
+      $('#entraron').value=0;
+      $('#lavados').value=0;
+      $('#limpios').value=0;
+      $('#turno').value='';
+      $('#fecha').value=new Date().toISOString().slice(0,10);
+      compute();
+    }
+
+    function pintarGraficas(){
+      const contenedor = document.getElementById('graficas');
+      contenedor.innerHTML=''; 
+      const tipos = [...new Set(state.records.map(r=>r.tipo))];
+
+      tipos.forEach(tipo=>{
+        const canvas = document.createElement('canvas');
+        contenedor.appendChild(canvas);
+
+        const datos = state.records.filter(r=>r.tipo===tipo);
+        const labels = datos.map(r=>r.fecha);
+        const entraron = datos.map(r=>r.entraron);
+        const lavados = datos.map(r=>r.lavados);
+        const limpios = datos.map(r=>r.limpios);
+
+        new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {label:'Entraron', data:entraron, backgroundColor:'#22c55e'},
+              {label:'Lavados', data:lavados, backgroundColor:'#3b82f6'},
+              {label:'Limpios', data:limpios, backgroundColor:'#f59e0b'}
+            ]
+          },
+          options: {
+            responsive:true,
+            plugins:{legend:{position:'top'}},
+            scales:{y:{beginAtZero:true}}
+          }
+        });
+      });
+    }
+
+    ['entraron','lavados','limpios'].forEach(id=>$('#'+id).addEventListener('input',compute));
+    $('#guardarBtn').addEventListener('click',guardar);
+    $('#nuevoBtn').addEventListener('click',nuevo);
+
+    document.getElementById('borrarBtn').addEventListener('click', ()=>{
+      if(confirm('¿Seguro que deseas borrar todos los registros?')){
+        state.records=[];
+        save();
+        paint();
+        pintarGraficas();
+      }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      if(state.records.length === 0){
+        alert('No hay registros para exportar.');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const ws_data = [
+        ["Fecha","Turno","Tipo","Entraron","Lavados","Pendientes","Limpios"]
+      ];
+      state.records.forEach(r=>{
+        ws_data.push([r.fecha, r.turno, r.tipo, r.entraron, r.lavados, Math.max(0,r.entraron-r.lavados), r.limpios]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      XLSX.utils.book_append_sheet(wb, ws, "Registros");
+      XLSX.writeFile(wb, `Registros_${new Date().toISOString().slice(0,10)}.xlsx`);
+    });
+
+    load();
+    $('#fecha').value=new Date().toISOString().slice(0,10);
+    compute(); paint(); pintarGraficas();
+  </script>
+</body>
+</html>
